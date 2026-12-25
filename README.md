@@ -1,5 +1,7 @@
 # VulnScan Lite
 
+Live app: https://vulnscan-lite-rm9s.onrender.com
+
 A web security "health report" tool that does **passive analysis only**. Only scan websites you own.
 
 ## Features
