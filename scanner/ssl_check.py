@@ -5,6 +5,8 @@ import time
 
 import certifi
 
+from scanner.safety import check_public
+
 
 def check_ssl(website):
     """Connect to a website once and inspect its SSL certificate."""
@@ -12,6 +14,7 @@ def check_ssl(website):
     context = ssl.create_default_context(cafile=certifi.where())  # trusted list used by requests
 
     try:
+        check_public(host)
         with socket.create_connection((host, 443), timeout=10) as connection:
             with context.wrap_socket(connection, server_hostname=host) as secure:
                 certificate = secure.getpeercert()

@@ -2,6 +2,8 @@ import json
 
 import requests
 
+from scanner.safety import safe_get
+
 SECURITY_HEADERS = [
     "Content-Security-Policy",
     "X-Frame-Options",
@@ -15,7 +17,7 @@ def check_headers(url):
         url = "https://" + url
 
     try:
-        response = requests.get(url, timeout=10)
+        response = safe_get(url)
     except requests.RequestException as error:
         return {"url": url, "error": str(error)}
 

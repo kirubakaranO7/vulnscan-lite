@@ -4,6 +4,8 @@ import re
 import requests
 from bs4 import BeautifulSoup
 
+from scanner.safety import safe_get
+
 # Drupal 10 and older no longer get security updates (as of December 2026)
 OLDEST_SUPPORTED_DRUPAL = 11
 
@@ -63,7 +65,7 @@ def check_cms(url):
     if not url.startswith(("http://", "https://")):
         url = "https://" + url
     try:
-        response = requests.get(url, timeout=10)
+        response = safe_get(url)
     except requests.RequestException as error:
         return {"url": url, "error": str(error)}
     return {"url": response.url, **analyze(response.text, response.headers)}

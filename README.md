@@ -31,4 +31,4 @@ WordPress is compared with the latest version from api.wordpress.org. Drupal 10 
 Grades: A+ 97, A 90, B+ 85, B 75, C 60, D 45, otherwise F. The header module also reports the raw +10 / -10 score.
 
 ## Limitations
-A header being present does not prove it is configured well. A site that hides its CMS version passes that check. Private network addresses are not yet blocked, so do not host this publicly until that is added.
+A header being present does not prove it is configured well. A site that hides its CMS version passes that check. Private and internal addresses are blocked, including after redirects. A site that changes its DNS answer between the check and the connection (DNS rebinding) is not covered.
