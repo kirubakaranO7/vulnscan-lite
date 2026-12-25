@@ -1,4 +1,7 @@
+import os
+
 from fastapi import FastAPI, HTTPException, Request, Response
+from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
 from redis import Redis
 
@@ -27,6 +30,13 @@ def start_scan(request: ScanRequest, http: Request):
     if count > SCANS_PER_MINUTE:
         raise HTTPException(status_code=429, detail="Too many scans. Wait a minute and try again.")
 
+    # A second limit for everyone together, in case addresses are faked
+    total = limiter.incr("rate:all")
+    if total == 1:
+        limiter.expire("rate:all", 60)
+    if total > 30:
+        raise HTTPException(status_code=429, detail="Too many scans right now. Wait a minute and try again.")
+
     job = scan_task.delay(request.website, current_user(http.headers.get("authorization")))
     return {"id": job.id}
 
@@ -53,3 +63,8 @@ def scan_pdf(scan_id: str):
         media_type="application/pdf",
         headers={"Content-Disposition": 'attachment; filename="vulnscan-report.pdf"'},
     )
+
+
+# When the React page has been built (on the live server), serve it too
+if os.path.isdir("frontend/dist"):
+    app.mount("/", StaticFiles(directory="frontend/dist", html=True))
